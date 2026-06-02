@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF69B4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>BudgetBloom</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        :root {
+            --primary: #FF69B4;
+            --primary-light: #FFB6C1;
+            --secondary: #FF1493;
+            --accent: #FFD700;
+            --bg: #FFF0F5;
+            --card: #FFFFFF;
+            --text: #333333;
+            --text-light: #666666;
+            --success: #32CD32;
+            --warning: #FFA500;
+            --danger: #FF4444;
+        }
+        
+        [data-theme="hero"] {
+            --primary: #1a1a2e;
+            --primary-light: #16213e;
+            --secondary: #e94560;
+            --accent: #FFD700;
+            --bg: #0f0f23;
+            --card: #1a1a2e;
+            --text: #ffffff;
+            --text-light: #a0a0a0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        @media (min-width: 768px) {
+            .app {
+                max-width: 600px;
+                box-shadow: 0 0 40px rgba(0,0,0,0.1);
+            }
+            body {
+                background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+            }
+            [data-theme="hero"] body {
+                background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 100%);
+            }
+        }
+        
+        /* Header */
+        .header {
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        [data-theme="hero"] .header {
+            background: linear-gradient(135deg, #1a1a2e, #e94560);
+            border-bottom: 3px solid #FFD700;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+        }
+        
+        [data-theme="glam"] .header h1 {
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.3);
+        }
+        
+        [data-theme="hero"] .header h1 {
+            font-family: 'Comic Sans MS', cursive;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .header-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .profile-selector {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 10px;
+            background: var(--card);
+            border-top: 1px solid rgba(0,0,0,0.05);
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 100;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+        }
+        
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        
+        .nav-btn.active {
+            color: var(--primary);
+            background: rgba(255,105,180,0.1);
+        }
+        
+        [data-theme="hero"] .nav-btn.active {
+            color: #FFD700;
+            background: rgba(255,215,0,0.1);
+        }
+        
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        
+        /* Content */
+        .content {
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+        
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        
+        [data-theme="glam"] .card {
+            box-shadow: 0 4px 20px rgba(255,105,180,0.15);
+        }
+        
+        [data-theme="hero"] .card {
+            border: 2px solid #FFD700;
+            box-shadow: 0 4px 20px rgba(233,69,96,0.2);
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        
+        /* Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 16px;
+            border-radius: 16px;
+            background: rgba(255,105,180,0.05);
+        }
+        
+        [data-theme="hero"] .summary-item {
+            background: rgba(233,69,96,0.1);
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .summary-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+        
+        .summary-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        [data-theme="hero"] .summary-value {
+            color: #FFD700;
+        }
+        
+        .summary-value.negative {
+            color: var(--danger);
+        }
+        
+        /* Calendar */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .calendar-nav {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-light);
+            padding: 8px;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            cursor: pointer;
+            position: relative;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .calendar-day:hover {
+            background: rgba(255,105,180,0.1);
+        }
+        
+        .calendar-day.today {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .calendar-day.has-items::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+        
+        .calendar-day.selected {
+            border: 2px solid var(--primary);
+        }
+        
+        /* Items List */
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            border-radius: 16px;
+            background: var(--card);
+            border-left: 4px solid;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .item-info {
+            flex: 1;
+            margin-left: 12px;
+        }
+        
+        .item-title {
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .item-category {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .item-amount {
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .item-amount.expense {
+            color: var(--danger);
+        }
+        
+        .item-amount.income {
+            color: var(--success);
+        }
+        
+        /* Add Button */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255,105,180,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99;
+        }
+        
+        [data-theme="hero"] .fab {
+            background: linear-gradient(135deg, #e94560, #FFD700);
+            box-shadow: 0 4px 20px rgba(233,69,96,0.4);
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal {
+            background: var(--card);
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+        
+        /* Form */
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--bg);
+            color: var(--text);
+            transition: border-color 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(0,0,0,0.1);
+            border-radius: 12px;
+            font-size: 16px;
+            background: var(--bg);
+            color: var(--text);
+            cursor: pointer;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: transform 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.selected {
+            border-color: var(--text);
+            transform: scale(1.15);
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border-radius: 16px;
+            border: none;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        [data-theme="hero"] .btn-primary {
+            background: linear-gradient(135deg, #e94560, #FFD700);
+        }
+        
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            margin-top: 8px;
+        }
+        
+        /* Insights */
+        .insight-card {
+            background: linear-gradient(135deg, rgba(255,105,180,0.1), rgba(255,20,147,0.05));
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        
+        [data-theme="hero"] .insight-card {
+            background: linear-gradient(135deg, rgba(233,69,96,0.2), rgba(26,26,46,0.3));
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        
+        .insight-text {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .insight-highlight {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        [data-theme="hero"] .insight-highlight {
+            color: #FFD700;
+        }
+        
+        /* Animations */
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        [data-theme="glam"] .header {
+            background: linear-gradient(90deg, #FF69B4, #FF1493, #FF69B4);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body data-theme="glam">
+    <div class="app">
+        <header class="header">
+            <h1>✨ BudgetBloom</h1>
+            <div class="header-actions">
+                <select class="profile-selector" id="profileSelect">
+                    <option value="student">Student</option>
+                    <option value="working-student">Working Student</option>
+                    <option value="parent">Parent</option>
+                    <option value="working-parent">Working Student/Parent</option>
+                </select>
+                <button class="theme-toggle" id="themeToggle">🌸 Glam</button>
+            </div>
+        </header>
+        
+        <main class="content" id="content">
+            <!-- Content loaded dynamically -->
+        </main>
+        
+        <button class="fab" id="fab">+</button>
+        
+        <nav class="nav">
+            <button class="nav-btn active" data-page="dashboard">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7"/>
+                    <rect x="14" y="3" width="7" height="7"/>
+                    <rect x="3" y="14" width="7" height="7"/>
+                    <rect x="14" y="14" width="7" height="7"/>
+                </svg>
+                Home
+            </button>
+            <button class="nav-btn" data-page="calendar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                Calendar
+            </button>
+            <button class="nav-btn" data-page="insights">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                </svg>
+                Insights
+            </button>
+            <button class="nav-btn" data-page="settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M12 1v6m0 6v6m4.22-10.22l4.24-4.24M6.34 6.34L2.1 2.1m17.8 17.8l-4.24-4.24M6.34 17.66l-4.24 4.24M23 12h-6m-6 0H1m20.24 4.24l-4.24-4.24M6.34 6.34l-4.24-4.24"/>
+                </svg>
+                Settings
+            </button>
+        </nav>
+        
+        <!-- Add Item Modal -->
+        <div class="modal-overlay" id="modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h2 class="modal-title">Add Item</h2>
+                    <button class="modal-close" id="modalClose">&times;</button>
+                </div>
+                <form id="itemForm">
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-input" id="itemTitle" placeholder="e.g., Rent, Paycheck, Doctor Visit" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Amount</label>
+                        <input type="number" class="form-input" id="itemAmount" placeholder="0.00" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="itemType">
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-select" id="itemCategory">
+                            <!-- Populated by JS based on profile -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-input" id="itemDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Color</label>
+                        <div class="color-picker" id="colorPicker">
+                            <div class="color-option selected" style="background: #FF69B4" data-color="#FF69B4"></div>
+                            <div class="color-option" style="background: #9370DB" data-color="#9370DB"></div>
+                            <div class="color-option" style="background: #FFD700" data-color="#FFD700"></div>
+                            <div class="color-option" style="background: #32CD32" data-color="#32CD32"></div>
+                            <div class="color-option" style="background: #FF6347" data-color="#FF6347"></div>
+                            <div class="color-option" style="background: #00CED1" data-color="#00CED1"></div>
+                            <div class="color-option" style="background: #FFA500" data-color="#FFA500"></div>
+                            <div class="color-option" style="background: #DC143C" data-color="#DC143C"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" id="itemRecurring"> Recurring monthly
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Item</button>
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed'));
+        }
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
